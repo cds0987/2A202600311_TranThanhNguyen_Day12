@@ -2,7 +2,50 @@
 
 > **Student Name:** _________________________  
 > **Student ID:** _________________________  
-> **Date:** _________________________
+> **Date:** 17/4/2026
+
+---
+
+##  Filled From `individualreport.md` (Parts 1–3)
+
+Nguon tong hop: `individualreport.md`
+
+### Part 1: Localhost vs Production
+
+- **Exercise 1.1 (Anti-patterns found):** Da hoan thanh (liet ke 10 anti-patterns).
+- **Exercise 1.2 (Run basic):** Chua dan minh chung output vao report (can dan log uvicorn + output curl).
+- **Exercise 1.3 (Comparison table):** Da hoan thanh bang so sanh + nhan xet.
+
+### Part 2: Docker
+
+- **Exercise 2.1 (Dockerfile questions):**
+  - Base image: `python:3.11`
+  - Working directory: `/app`
+  - COPY requirements truoc: tan dung Docker layer cache
+  - CMD vs ENTRYPOINT: CMD la default command (co the override), ENTRYPOINT la executable chinh (CMD lam args mac dinh)
+
+- **Exercise 2.3 (Image size comparison):**
+  - Develop (`my-agent:develop`) CONTENT SIZE: `424MB` (DISK USAGE: `1.66GB`)
+  - Production/Advanced (`my-agent:advanced`) CONTENT SIZE: `56.6MB` (DISK USAGE: `236MB`)
+  - Difference (CONTENT SIZE): `86.65%` nho hon so voi develop
+
+- **Build fix da lam:** Tao `02-docker/production/requirements.txt` de Dockerfile multi-stage build thanh cong.
+
+- **Exercise 2.4 (Compose stack):** Da mo ta services (agent/redis/qdrant/nginx), luong giao tiep, va so do ASCII.
+
+### Part 3: Cloud Deployment
+
+- **Exercise 3.1 (Railway deployment):** Da hoan thanh (da dien URL va screenshot).
+  - URL: https://lab12-production-bd2c.up.railway.app/
+  - Screenshot: screenshots/railway_deployment.png
+
+### Part 4: API Security
+
+- **Exercise 4.1-4.4 (API Auth, Rate Limit, Cost Guard):** Da hoan thanh. Ket qua test va dien giai logic nam trong file `individualreport.md`.
+
+### Part 5: Scaling & Reliability
+
+- **Exercise 5.1-5.5 (Health checks, Stateless, Load Balancing):** Da hoan thanh. Ghi chu implementation nam trong file `individualreport.md`.
 
 ---
 
@@ -45,8 +88,8 @@ Create a file `MISSION_ANSWERS.md` with your answers to all exercises:
 ## Part 3: Cloud Deployment
 
 ### Exercise 3.1: Railway deployment
-- URL: https://your-app.railway.app
-- Screenshot: [Link to screenshot in repo]
+- URL: _________________________
+- Screenshot: _________________________
 
 ## Part 4: API Security
 

@@ -1,23 +1,30 @@
 services:
   - type: web
-    name: ai-agent-production
+    name: medical-chatbot
     runtime: docker
-    region: singapore
-    plan: starter
+    dockerfilePath: ./Dockerfile
+    plan: free
     healthCheckPath: /health
-    autoDeploy: true
     envVars:
-      - key: ENVIRONMENT
-        value: production
-      - key: APP_VERSION
-        value: "1.0.0"
       - key: OPENAI_API_KEY
         sync: false
-      - key: AGENT_API_KEY
-        generateValue: true
-      - key: JWT_SECRET
-        generateValue: true
-      - key: DAILY_BUDGET_USD
-        value: "5.0"
-      - key: RATE_LIMIT_PER_MINUTE
-        value: "20"
+      - key: VALID_API_KEYS
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: chatbot-redis
+          property: connectionString
+      - key: RATE_LIMIT_PER_MIN
+        value: "10"
+      - key: COST_LIMIT_USD
+        value: "10.0"
+      - key: LOG_LEVEL
+        value: "INFO"
+      - key: OPENAI_MODEL
+        value: "gpt-4o-mini"
+
+  - type: redis
+    name: chatbot-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru

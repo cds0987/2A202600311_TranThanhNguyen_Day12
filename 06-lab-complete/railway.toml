@@ -1,9 +1,18 @@
 [build]
-builder = "DOCKERFILE"
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
 
 [deploy]
-startCommand = "uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 2"
+startCommand = "python main.py"
 healthcheckPath = "/health"
 healthcheckTimeout = 30
-restartPolicyType = "ON_FAILURE"
+restartPolicyType = "on_failure"
 restartPolicyMaxRetries = 3
+
+[env]
+REDIS_URL           = { default = "redis://localhost:6379" }
+RATE_LIMIT_PER_MIN  = { default = "10" }
+COST_LIMIT_USD      = { default = "10.0" }
+CONV_TTL_SECONDS    = { default = "3600" }
+LOG_LEVEL           = { default = "INFO" }
+OPENAI_MODEL        = { default = "gpt-4o-mini" }

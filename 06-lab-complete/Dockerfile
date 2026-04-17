@@ -1,49 +1,34 @@
-# ============================================================
-# Production Dockerfile — Multi-stage, < 500 MB, non-root
-# ============================================================
-
-# Stage 1: Builder
-FROM python:3.11-slim AS builder
-
+# ── Stage 1: builder ─────────────────────────────────────────
+FROM python:3.12-slim AS builder
 WORKDIR /build
-
-RUN apt-get update && apt-get install -y gcc libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
-
+RUN pip install --upgrade pip --quiet
 COPY requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 
-# Stage 2: Runtime
-FROM python:3.11-slim AS runtime
-
-# Non-root user
-RUN groupadd -r agent && useradd -r -g agent -d /app agent
-
+# ── Stage 2: runner ──────────────────────────────────────────
+FROM python:3.12-slim AS runner
 WORKDIR /app
 
-# Copy packages từ builder
-COPY --from=builder /root/.local /home/agent/.local
+# Non-root user for security
+RUN addgroup --system app && adduser --system --ingroup app app
 
-# Copy application
-COPY app/ ./app/
-COPY utils/ ./utils/
+# Copy installed packages from builder
+COPY --from=builder /install /usr/local
 
-RUN chown -R agent:agent /app
+# Copy only app files (not venv, .git, etc.)
+COPY --chown=app:app main.py .
+COPY --chown=app:app static/ static/
 
-USER agent
+USER app
 
-ENV PATH=/home/agent/.local/bin:$PATH
-ENV PYTHONPATH=/app
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8000
 
 EXPOSE 8000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
-    CMD python -c \
-    "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" \
-    || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:${PORT}/health')" || exit 1
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+CMD ["sh", "-c", "python -m uvicorn main:app --host 0.0.0.0 --port ${PORT} --workers 1"]
